@@ -20,7 +20,6 @@ const jwt = require('jsonwebtoken');
 const request = require('supertest');
 const app = require('../app');
 const User = require('../models/User');
-const Blog = require('../models/Blog');
 const Message = require('../models/Message');
 const Profile = require('../models/Profile');
 
@@ -48,7 +47,7 @@ test('only an admin token opens protected routes', async () => {
 });
 
 test('every write route is protected', async () => {
-  for (const resource of ['projects', 'skills', 'achievements', 'education', 'experience', 'blog', 'course-certifications', 'leetcode-progress', 'demos', 'journey']) {
+  for (const resource of ['projects', 'skills', 'achievements', 'education', 'experience', 'course-certifications', 'leetcode-progress', 'demos', 'journey']) {
     assert.equal((await request(app).post(`/api/${resource}`).send({})).status, 401, `POST ${resource}`);
     assert.equal((await request(app).put(`/api/${resource}/${ID}`).send({})).status, 401, `PUT ${resource}`);
     assert.equal((await request(app).delete(`/api/${resource}/${ID}`)).status, 401, `DELETE ${resource}`);
@@ -69,26 +68,6 @@ test('login works, rejects query operators and limits guesses', async () => {
   let last;
   for (let i = 0; i < 12; i += 1) last = await login({ email: 'a@example.com', password: 'wrong' });
   assert.equal(last.status, 429);
-});
-
-test('drafts stay private', async () => {
-  const draft = await new Blog({ title: 'D', slug: 'draft', content: 'c', excerpt: 'e' }).save();
-  await new Blog({ title: 'P', slug: 'live', content: 'c', excerpt: 'e', published: true }).save();
-
-  assert.equal((await request(app).get('/api/blog')).body.length, 1);
-  assert.equal((await request(app).get('/api/blog/draft')).status, 404);
-  assert.equal((await request(app).get('/api/blog/live')).status, 200);
-  assert.equal((await request(app).get(`/api/blog/admin/${draft._id}`)).status, 401);
-  assert.equal((await request(app).get(`/api/blog/admin/${draft._id}`).set('x-auth-token', admin)).body.title, 'D');
-});
-
-test('a second post with the same slug gets a clear error', async () => {
-  const post = () => request(app).post('/api/blog').set('x-auth-token', admin)
-    .field({ title: 'T', slug: 'same', content: 'c', excerpt: 'e', published: 'true' });
-  assert.equal((await post()).status, 200);
-  const res = await post();
-  assert.equal(res.status, 409);
-  assert.match(res.body.msg, /slug/);
 });
 
 test('jobs can be saved without exact dates', async () => {

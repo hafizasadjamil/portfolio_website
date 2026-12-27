@@ -52,7 +52,6 @@ app.use('/api/skills', require('./routes/skills'));
 app.use('/api/achievements', require('./routes/achievements'));
 app.use('/api/education', require('./routes/education'));
 app.use('/api/experience', require('./routes/experience'));
-app.use('/api/blog', require('./routes/blog'));
 app.use('/api/contact', require('./routes/contact'));
 app.use('/api/profile', require('./routes/profile'));
 app.use('/api/course-certifications', require('./routes/courseCertifications'));
